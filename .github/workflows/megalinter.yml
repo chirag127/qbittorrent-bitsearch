@@ -30,3 +30,23 @@ jobs:
           DISABLE_ERRORS: true
           VALIDATE_ALL_CODEBASE: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  offline-tests:
+    name: Offline plugin tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.13']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Test HTML parsing and qBittorrent output with offline fixtures
+        run: python tests/final_test.py
+      - name: Validate plugin metadata, categories, and parser
+        run: python tools/validate_plugin.py
